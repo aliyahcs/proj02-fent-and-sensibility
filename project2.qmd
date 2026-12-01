@@ -1,0 +1,19 @@
+---
+title: Fent and Sensibility
+author: "Aliyah Cardenas & Gabriel Stomberg-Fannon"
+date: today
+format: pdf
+execute:
+  warning: false
+  message: false
+---
+
+```{r packages}
+#| code-fold: show
+library(tidyverse)
+library(tidymodels)
+```
+
+
+
+
