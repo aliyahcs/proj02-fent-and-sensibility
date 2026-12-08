@@ -1,19 +1,50 @@
 ---
-title: Fent and Sensibility
+title: Is Naloxone Saving Lives in California?
 author: "Aliyah Cardenas & Gabriel Stomberg-Fannon"
 date: today
 format: pdf
+  echo: false
 execute:
   warning: false
   message: false
 ---
 
-```{r packages}
-#| code-fold: show
+```{r}
+#| label: setup
+library(tidymodels)
 library(tidyverse)
 library(tidymodels)
+library(patchwork)
+library(tidycensus)
+```
+```{r}
+
+cdph_files <- list.files("data", pattern = "^20", recursive = TRUE, full.names = TRUE)
+cdph_files
+
+read_cdph <- function(file){
+  read_csv(file) |>
+    mutate(
+      year    = parse_number(basename(file)),        
+      measure = str_extract(file, "death|ed|hosp"),  
+      count   = parse_number(as.character(Count)) 
+    ) |>
+    select(county = County, year, measure, count)
+}
+
+
 ```
 
 
 
+## Introduction
 
+Since late 2018, the California Department of Health Care Services (DHCS) has given out free naloxone (Narcan) through its Naloxone Distribution Project. Counties, clinics, schoosl, law enforcement, and community groups apply for kits, while DHCS decides how to split a limited supply across  California's 58 counties. County public health departments also face the same challenge but on a smaller scale. Where should naloxone go, and is it's distribution actually working?
+
+This matters becaues opioid overdoses, most of which are caused by fentanyl, are one of the leading causes of preventable death in California. Naloxone doesn't stop overdoses from happening, but it reverses them so it doesn't turn fatal. So if the program is working then more overdoses end with the person surviving through it instead of
+
+
+
+```
+
+```
