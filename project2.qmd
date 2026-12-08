@@ -1,5 +1,5 @@
 ---
-title: Is Naloxone Saving Lives in California?
+title: Data Management
 author: "Aliyah Cardenas & Gabriel Stomberg-Fannon"
 date: today
 format: pdf
@@ -17,34 +17,51 @@ library(tidymodels)
 library(patchwork)
 library(tidycensus)
 ```
-```{r}
 
+
+```{r}
+# Making a list of all 36 CDPH files
+# Grabbing files that start with "20" from data/hosp, ed, od 
 cdph_files <- list.files("data", pattern = "^20", recursive = TRUE, full.names = TRUE)
 cdph_files
 
+
+# Function that  reads and cleans a file
 read_cdph <- function(file){
-  read_csv(file) |>
+  read_csv(file, skip = 2) |> # Skip title lines
+    filter(!is.na(Stability)) |> # Dropping notes/source lines
+    filter(!County %in% c("California", "Unknown")) |> # Drop the state total + unknown county
     mutate(
-      year    = parse_number(basename(file)),        
-      measure = str_extract(file, "death|ed|hosp"),  
-      count   = parse_number(as.character(Count)) 
+      year  = parse_number(basename(file)),        # '20xx.csv' -> 20xx
+      measure = str_extract(file, "death|ed|hosp"),
+      count  = parse_number(as.character(Counts))
     ) |>
     select(county = County, year, measure, count)
 }
 
+# Running the function on all files and stack them
+od_long <- map(cdph_files, read_cdph) |> list_rbind()
+
+count(od_long, county)
+count(od_long, measure, year)
 
 ```
 
 
+```{r}
 
-## Introduction
+od_yearly <- od_long |>
+  pivot_wider(names_from = measure, values_from = count)|>
+  mutate(
+    total_od = death + ed + hosp,
+    fatality_share = death / total_od * 100,
+    #Program started Oct 2028 so before = 2018 and earlier
+    period = if_else(year <= 2018, "before", "after"),
+    # Before is the baseline so we can compare after to before
+    period = factor(period, levels = c("before", "after"))
+  )
 
-Since late 2018, the California Department of Health Care Services (DHCS) has given out free naloxone (Narcan) through its Naloxone Distribution Project. Counties, clinics, schoosl, law enforcement, and community groups apply for kits, while DHCS decides how to split a limited supply across  California's 58 counties. County public health departments also face the same challenge but on a smaller scale. Where should naloxone go, and is it's distribution actually working?
-
-This matters becaues opioid overdoses, most of which are caused by fentanyl, are one of the leading causes of preventable death in California. Naloxone doesn't stop overdoses from happening, but it reverses them so it doesn't turn fatal. So if the program is working then more overdoses end with the person surviving through it instead of
-
-
-
+glimpse(od_yearly)
 ```
 
 ```
