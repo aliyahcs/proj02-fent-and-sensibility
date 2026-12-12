@@ -1,19 +1,67 @@
 ---
-title: Fent and Sensibility
+title: Data Management
 author: "Aliyah Cardenas & Gabriel Stomberg-Fannon"
 date: today
 format: pdf
+  echo: false
 execute:
   warning: false
   message: false
 ---
 
-```{r packages}
-#| code-fold: show
+```{r}
+#| label: setup
+library(tidymodels)
 library(tidyverse)
 library(tidymodels)
+library(patchwork)
+library(tidycensus)
 ```
 
 
+```{r}
+# Making a list of all 36 CDPH files
+# Grabbing files that start with "20" from data/hosp, ed, od 
+cdph_files <- list.files("data", pattern = "^20", recursive = TRUE, full.names = TRUE)
+cdph_files
 
 
+# Function that  reads and cleans a file
+read_cdph <- function(file){
+  read_csv(file, skip = 2) |> # Skip title lines
+    filter(!is.na(Stability)) |> # Dropping notes/source lines
+    filter(!County %in% c("California", "Unknown")) |> # Drop the state total + unknown county
+    mutate(
+      year  = parse_number(basename(file)),        # '20xx.csv' -> 20xx
+      measure = str_extract(file, "death|ed|hosp"),
+      count  = parse_number(as.character(Counts))
+    ) |>
+    select(county = County, year, measure, count)
+}
+
+# Running the function on all files and stack them
+od_long <- map(cdph_files, read_cdph) |> list_rbind()
+
+count(od_long, county)
+count(od_long, measure, year)
+
+```
+
+
+```{r}
+
+od_yearly <- od_long |>
+  pivot_wider(names_from = measure, values_from = count)|>
+  mutate(
+    total_od = death + ed + hosp,
+    fatality_share = death / total_od * 100,
+    #Program started Oct 2028 so before = 2018 and earlier
+    period = if_else(year <= 2018, "before", "after"),
+    # Before is the baseline so we can compare after to before
+    period = factor(period, levels = c("before", "after"))
+  )
+
+glimpse(od_yearly)
+```
+
+```
