@@ -64,4 +64,105 @@ od_yearly <- od_long |>
 glimpse(od_yearly)
 ```
 
+```{r}
+# sum each countys counts within each period (once w all and once w/o covid)
+period_sums <- function(data){
+  data|>
+    group_by(county, period)|>
+    summarise(
+      deaths = sum(death),
+      ed = sum(ed),
+      hosp = sum(hosp),
+      .groups = "drop") |>
+    mutate(total_od = deaths + ed + hosp, fatality_share = deaths/total_od*100)
+}
+```
+
+```{r} 
+#make both versions and drop counties with too few ods
+#CUT OFF AT 50 SO ONE DEATH ONLY MOVES FATALITY SHARE BY 2 PTS OR LESS.
+od_by_period <- period_sums(od_yearly)  #MAIN VERSION! (after = 2019-2025)
+
+od_by_period_nc <- od_yearly |> ##nc = no covid (after = 2023-2025)
+  filter(!year %in% 2019:2022)|>
+  period_sums()
+
+
+#IF EITHER PERIOD HAS <=50 OD say bye bye to the whole county
+small_counties <- od_by_period |>
+  filter(total_od <= 50) |>
+  distinct(county)
+small_counties 
+
+od_by_period <- od_by_period|>
+  filter(!county %in% small_counties$county)
+od_by_period_nc <- od_by_period_nc |>
+  filter(!county %in% small_counties$county)
+
+
+count(od_by_period, period)
+count(od_by_period_nc, period)
+od_by_period |> arrange(total_od)
+```
+
+
+```{r}
+naloxone <- read_csv("data/naloxone_per_100k.csv")|>
+  rename(county = Names, nalox_per_100k = VALUE)|>
+  mutate(nalox_1k = nalox_per_100k/1000) #1000s per 100k residents
+
+glimpse(naloxone)
+
+```
+```{r}
+#| eval: false
+#2014-2018 and 2020-2024
+census_vars<-c(
+  med_age = "DP05_0018",
+  pct_poverty = "DP03_0128P",
+  pct_unemp = "DP03_0009P",
+  pct_uninsured = "DP03_0099P"
+)
+
+census_before <- get_acs(geography = "county", state = "CA", year = 2018, survey = "acs5", variables = census_vars, output = "wide") |>
+  mutate(period = "before")
+
+census_after <- get_acs(geography = "county", state = "CA", year = 2024, survey = "acs5", variables = census_vars, output = "wide") |>
+  mutate(period = "after")
+
+census <- bind_rows(census_before, census_after)|>
+  mutate(county = str_remove(NAME, " County, California")) |>
+  select(county, period, med_age = med_ageE, pct_poverty = pct_povertyE, pct_unemp = pct_unempE, pct_uninsured = pct_uninsuredE)
+
+write_csv(census, "data/census.csv")
+
+```
+```{r}
+census <- read_csv("data/census.csv")
+``` 
+
+```{r} 
+nrow(census)
+count(census, period)
+summary(census)
+```
+
+```{r}
+rural <- read_csv("data/rural_urban.csv")
+glimpse(rural)
+```
+
+```{r}
+#rural/urban status hasn't changed for any county (2013-2025)
+rural <- read.csv("data/rural_urban.csv")|>
+  filter(State == "CA", Attribute == "RUCC_2023")|>
+  mutate(county = str_remove(County_Name, " County"),
+         rucc = as.numeric(Value),
+         metro = if_else(rucc <= 3, "metro", "nonmetro"))|>
+  select(county, metro)
+
+count(rural, metro)
+```
+
+```{r}
 ```
