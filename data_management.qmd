@@ -13,33 +13,27 @@ execute:
 #| label: setup
 library(tidymodels)
 library(tidyverse)
-library(tidymodels)
 library(patchwork)
 library(tidycensus)
 ```
 
 
 ```{r}
-# Making a list of all 36 CDPH files
-# Grabbing files that start with "20" from data/hosp, ed, od 
 cdph_files <- list.files("data", pattern = "^20", recursive = TRUE, full.names = TRUE)
 cdph_files
 
-
-# Function that  reads and cleans a file
 read_cdph <- function(file){
-  read_csv(file, skip = 2) |> # Skip title lines
-    filter(!is.na(Stability)) |> # Dropping notes/source lines
-    filter(!County %in% c("California", "Unknown")) |> # Drop the state total + unknown county
+  read_csv(file, skip = 2) |>
+    filter(!is.na(Stability)) |>
+    filter(!County %in% c("California", "Unknown")) |>
     mutate(
-      year  = parse_number(basename(file)),        # '20xx.csv' -> 20xx
+      year  = parse_number(basename(file)),
       measure = str_extract(file, "death|ed|hosp"),
       count  = parse_number(as.character(Counts))
     ) |>
     select(county = County, year, measure, count)
 }
 
-# Running the function on all files and stack them
 od_long <- map(cdph_files, read_cdph) |> list_rbind()
 
 count(od_long, county)
@@ -55,9 +49,7 @@ od_yearly <- od_long |>
   mutate(
     total_od = death + ed + hosp,
     fatality_share = death / total_od * 100,
-    #Program started Oct 2028 so before = 2018 and earlier
     period = if_else(year <= 2018, "before", "after"),
-    # Before is the baseline so we can compare after to before
     period = factor(period, levels = c("before", "after"))
   )
 
@@ -65,7 +57,7 @@ glimpse(od_yearly)
 ```
 
 ```{r}
-# sum each countys counts within each period (once w all and once w/o covid)
+#sum each countys counts within each period (once w all and once w/o covid)
 period_sums <- function(data){
   data|>
     group_by(county, period)|>
@@ -79,16 +71,12 @@ period_sums <- function(data){
 ```
 
 ```{r} 
-#make both versions and drop counties with too few ods
-#CUT OFF AT 50 SO ONE DEATH ONLY MOVES FATALITY SHARE BY 2 PTS OR LESS.
-od_by_period <- period_sums(od_yearly)  #MAIN VERSION! (after = 2019-2025)
+od_by_period <- period_sums(od_yearly)
 
 od_by_period_nc <- od_yearly |> ##nc = no covid (after = 2023-2025)
   filter(!year %in% 2019:2022)|>
   period_sums()
 
-
-#IF EITHER PERIOD HAS <=50 OD say bye bye to the whole county
 small_counties <- od_by_period |>
   filter(total_od <= 50) |>
   distinct(county)
@@ -116,7 +104,6 @@ glimpse(naloxone)
 ```
 ```{r}
 #| eval: false
-#2014-2018 and 2020-2024
 census_vars<-c(
   med_age = "DP05_0018",
   pct_poverty = "DP03_0128P",
@@ -137,6 +124,7 @@ census <- bind_rows(census_before, census_after)|>
 write_csv(census, "data/census.csv")
 
 ```
+
 ```{r}
 census <- read_csv("data/census.csv")
 ``` 
@@ -165,4 +153,22 @@ count(rural, metro)
 ```
 
 ```{r}
+model_data <- od_by_period |>
+  left_join(naloxone, join_by(county)) |>
+  left_join(census,   join_by(county, period)) |>
+  left_join(rural,    join_by(county))
+
+model_data_nc <- od_by_period_nc |>
+  left_join(naloxone, join_by(county)) |>
+  left_join(census,   join_by(county, period)) |>
+  left_join(rural,    join_by(county))
+
+nrow(model_data)
+summary(model_data) 
+```
+
+```{r}
+write_csv(model_data,          "data/model_data.csv")
+write_csv(model_data_nc, "data/model_data_no_covid.csv")
+write_csv(od_yearly,           "data/od_yearly.csv")
 ```
