@@ -1,0 +1,122 @@
+---
+title: Fent and Sensibility
+author: "Aliyah Cardenas & Gabriel Stomberg-Fannon"
+date: today
+format:
+  html:
+    echo: true
+  pdf:
+    echo: false
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+library(tidyverse)
+library(tidymodels)
+library(gtsummary)
+library(patchwork)
+
+model_data <- read_csv("data/model_data.csv") |>
+  mutate(period = factor(period, levels = c("before", "after")))
+
+model_data_no_covid <- read_csv("data/model_data_no_covid.csv") |>
+  mutate(period = factor(period, levels = c("before", "after")))
+
+od_yearly <- read_csv("data/od_yearly.csv")
+```
+
+# Introduction
+
+### Fentanyl Related Overdoses & The Naloxone Distribution Project
+
+Opioid crisis. Naloxone helps most likely. Drug users are people too.
+
+# Data Sources
+
+### The Government
+
+All of the data we gathered was downloaded from publicly available, government datasets.
+
+We downloaded csv files for emergency department visits and hospitalizations caused by non-fatal acute poisonings due to the effects of any opioid drugs from 2014-2025. We also downloaded csv files for deaths caused by any opioid overdose during the same time period. All of these data came from the CA Overdose Dashboard:
+
+California Overdose Surveillance Dashboard. Prepared by California Department of Public Health (CDPH) - Substance and Addiction Prevention Branch (SAPB). Accessed on 12/13/26. https://skylab.cdph.ca.gov/ODdash/.
+
+These data were collected by the California Department of Public Health from several different government sources and consolidated into a single API, which we used to download raw csv files. Mortality files were provided by the CDPH Vital Records and Statistics Division. Emergency Department Visit & Inpatient Discharge Data were provided by the California Department of Health Care Access and Information (HCAI), formerly Office of Statewide Health Planning and Development (OSHPD). Each row represents a California county's overall rate of emergency department visits, hospitalizations, or overdose deaths due to any opioid respectively in that year. All of the data were collected with the intent of understanding and addressing the opioid epidemic in California.
+
+We downloaded a csv containing the naloxone kit distribution in each California county per 100k population:
+
+CDPH Center for Health Statistics and Informatics Vital Statistics - Multiple Cause of Death or California Comprehensive Death Files; Accessed December 2025. State of California, Department of Finance, E-2. California County Population Estimates and Components of Change by Year — July 1, 2020-2025, December 2025.
+
+This data was collected and distributed by the Naloxone Distribution Project, which has distributed free naloxone kits to all 58 California counties since 2018 and has repotedly reversed 460,000 overdoses. One row of this data represents one county 
+
+
+# Data Preparation
+
+### 50 CSVs
+
+I think we probably joined a bunch of them
+
+# Analysis Method
+
+### Linear Regression
+
+Two different models, one including demographics, one including demographics and naloxone distribution.
+
+# Results
+
+### Does Free Naloxone Prevent Overdose Deaths?
+
+```{r}
+county_nalox <- model_data |>
+  distinct(county, nalox_1k) |>
+  mutate(nalox_group = if_else(nalox_1k > median(nalox_1k),
+                               "High naloxone", "Low naloxone"))
+```
+
+
+```{r}
+yearly_groups <- od_yearly |>
+  left_join(county_nalox, join_by(county)) |>
+  filter(!is.na(nalox_group)) |>
+  group_by(year, nalox_group) |>
+  summarize(fatality_share = sum(death) / sum(total_od) * 100,
+            .groups = "drop")
+```
+
+
+```{r}
+ggplot(yearly_groups, aes(x = year, y = fatality_share, color = nalox_group)) +
+  annotate("rect", xmin = 2018.5, xmax = 2022.5, ymin = -Inf, ymax = Inf,
+           alpha = 0.15) +
+  geom_line() +
+  geom_point()
+```
+
+# Conclusion
+
+### Free Naloxone Saves Lives
+
+Naloxone helps prevent unnecessary death.
+
+# Recommendations
+
+### More Free Naloxone
+
+More Naloxone = more alive people. Don't be a victim to stigma.
+
+# Limitations
+
+### Covid
+
+Not a lot of data. Before and after predictions may be highly tainted by other factors not accounted for.
+
+# Ethics & Privacy
+
+### A lot of Hospital Data
+
+With all healthcare data, privacy is a major concern. We are dealing with very sensitive data (overdose deaths).
+
+# AI Disclosure
+
