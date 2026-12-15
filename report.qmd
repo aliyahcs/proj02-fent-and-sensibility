@@ -1,12 +1,19 @@
 ---
-title: Fent and Sensibility
+title: "Fent and Sensibility"
 author: "Aliyah Cardenas & Gabriel Stomberg-Fannon"
 date: today
 format:
-  html:
-    echo: true
   pdf:
     echo: false
+    fig-width: 6
+    fig-height: 3
+    include-in-header:
+      text: |
+        \usepackage{float}
+        \floatplacement{figure}{H}
+        \floatplacement{table}{H}
+  html:
+    echo: true
 execute:
   warning: false
   message: false
@@ -20,18 +27,18 @@ library(patchwork)
 
 model_data <- read_csv("data/model_data.csv") |>
   mutate(period = factor(period, levels = c("before", "after")))
-
+ 
 model_data_no_covid <- read_csv("data/model_data_no_covid.csv") |>
   mutate(period = factor(period, levels = c("before", "after")))
-
-od_yearly <- read_csv("data/od_yearly.csv")
+ 
+nalox_yearly <- read_csv("data/nalox_yearly.csv")
 ```
 
 # Introduction
 
 ### Fentanyl Related Overdoses & The Naloxone Distribution Project
 
-Opioid crisis. Naloxone helps most likely. Drug users are people too.
+Opioid overdose deaths in California have rose sharply over the last decade, mostly due to fentanyl. Naloxone (Narccan) is a medication that can reverse opioid overdoses, given that it's administered in time. In October 2018, the California Department of Health Care SErvices (DHCS) began the Naloxone Distribution Project, which sends out free naloxone kits across counties and organizations like schools, clinics, law enforcement, and community groups. Every county got kits but some got far more per residents than others.
 
 # Data Sources
 
@@ -66,32 +73,177 @@ Two different models, one including demographics, one including demographics and
 
 # Results
 
-### Does Free Naloxone Prevent Overdose Deaths?
+### Univariate Summaries
 
 ```{r}
-county_nalox <- model_data |>
-  distinct(county, nalox_1k) |>
-  mutate(nalox_group = if_else(nalox_1k > median(nalox_1k),
-                               "High naloxone", "Low naloxone"))
+#| label: tbl-summary
+model_data |>
+  select(period, fatality_share, nalox_per_100k, med_age, pct_poverty, pct_unemp, pct_uninsured, metro)|>
+  tbl_summary(by = period, label = list(
+    fatality_share ~ "Fatality share (%)",
+    nalox_per_100k ~ "Naloxone kits per 100k (2018-2025)",
+    med_age        ~ "Median age",
+    pct_poverty    ~ "% below poverty",
+    pct_unemp      ~ "Unemployment rate (%)",
+    pct_uninsured  ~ "% uninsured",
+    metro          ~ "Metro status"))
 ```
 
 
 ```{r}
-yearly_groups <- od_yearly |>
-  left_join(county_nalox, join_by(county)) |>
-  filter(!is.na(nalox_group)) |>
-  group_by(year, nalox_group) |>
-  summarize(fatality_share = sum(death) / sum(total_od) * 100,
-            .groups = "drop")
+#| label: fig-hist
+ggplot(model_data, aes(x = fatality_share)) +
+  geom_histogram(bins = 15) +
+  facet_wrap(~ period) +
+  labs(x = "Fatality share (%)", y = "Number of counties", title = "Distribution of county fatality share, before vs. after")
+```
+
+## Bivariate Comparisons
+
+```{r}
+#| label: fig-demographics
+#| fig-height: 4.5
+
+p_pov <- ggplot(model_data, aes(x = pct_poverty, y = fatality_share, color = period)) +
+  geom_point() + geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "% below poverty", y = "Fatality share (%)")
+ 
+p_age <- ggplot(model_data, aes(x = med_age, y = fatality_share, color = period)) +
+  geom_point() + geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Median age", y = "Fatality share (%)")
+ 
+p_unemp <- ggplot(model_data, aes(x = pct_unemp, y = fatality_share, color = period)) +
+  geom_point() + geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "% unemployed", y = "Fatality share (%)")
+ 
+p_unins <- ggplot(model_data, aes(x = pct_uninsured, y = fatality_share, color = period)) +
+  geom_point() + geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "% uninsured", y = "Fatality share (%)")
+ 
+p_metro <- ggplot(model_data, aes(x = metro, y = fatality_share, color = period)) +
+  geom_boxplot() +
+  labs(x = NULL, y = "Fatality share (%)")
+ 
+(p_pov + p_age + p_unemp) / (p_unins + p_metro) +
+  plot_layout(guides = "collect")
 ```
 
 
+
 ```{r}
-ggplot(yearly_groups, aes(x = year, y = fatality_share, color = nalox_group)) +
-  annotate("rect", xmin = 2018.5, xmax = 2022.5, ymin = -Inf, ymax = Inf,
-           alpha = 0.15) +
+#| label: fig-trends
+
+ggplot(nalox_yearly, aes(x = year, y = fatality_share, color = nalox_group)) +
   geom_line() +
-  geom_point()
+  geom_point() +
+  geom_vline(xintercept = 2018, linetype = "dashed") +
+  theme(legend.position = "bottom") +
+  labs(x = "Year", y = "Fatality share (%)", color = NULL,
+       title = "Fatality share by how much naloxone counties later received")
+
+```
+
+```{r}
+#| label: fig-interaction
+ggplot(model_data, aes(x = nalox_1k, y = fatality_share, color = period)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "Naloxone (1000s of kits per 100k)", y = "Fatality share (%)", color = "Period")
+
+fig4_fit <- linear_reg() |>
+  fit(fatality_share ~ nalox_1k * period, data = model_data)
+
+tidy(fig4_fit)
+```
+## Models
+
+```{r}
+#| label: models
+model_a <- linear_reg() |>
+  fit(fatality_share ~ period + pct_poverty + med_age + pct_unemp +
+        pct_uninsured + metro,
+      data = model_data)
+ 
+model_b <- linear_reg() |>
+  fit(fatality_share ~ period * nalox_1k + pct_poverty + med_age + pct_unemp +
+        pct_uninsured + metro,
+      data = model_data)
+```
+
+```{r}
+#| label: tbl-models
+bind_rows(
+  tidy(model_a) |> mutate(model = "A"),
+  tidy(model_b) |> mutate(model = "B")
+) |>
+  select(term, model, estimate, p.value) |>
+  pivot_wider(names_from = model, values_from = c(estimate, p.value)) |>
+  knitr::kable(digits = 3, caption = "Model A (demographics) vs. Model B (demographics + naloxone)")
+```
+
+```{r}
+#| label: tbl-compare
+bind_rows( glance(model_a) |> mutate(model = "A: demographics only"),
+  glance(model_b) |> mutate(model = "B: demographics + naloxone")) |>
+  select(model, r.squared, adj.r.squared) |>
+  knitr::kable(digits = 3, caption = "Model comparison")
+```
+
+
+```{r}
+#| label: fig-resid
+#| fig-height: 4.5
+model_a_aug <- augment(model_a$fit) |> mutate(model = "Model A")
+model_b_aug <- augment(model_b$fit) |> mutate(model = "Model B")
+
+both_aug <- bind_rows(model_a_aug, model_b_aug)
+ 
+p_resid <- ggplot(both_aug, aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(color = "blue", se = FALSE) +
+  geom_hline(yintercept = 0, color = "red", linetype = "dashed")+
+  facet_wrap(~ model) +
+  theme_bw() +
+  labs(x = "Predicted fatality share (%)", y = "Residual")
+ 
+p_density <- ggplot(both_aug, aes(x = .std.resid, color = model) ) +
+  geom_density() +
+  stat_function(fun = dnorm, color = "blue", linetype = "dashed") +
+  scale_color_manual(values = c("purple", "darkgreen")) +
+  theme_bw() +
+  labs(x = "Standardized residuals", y = "Density",color = NULL)
+ 
+p_resid / p_density
+```
+
+
+```{r}
+#| label: tbl-covid
+model_b_no_covid <- linear_reg() |>
+  fit(fatality_share ~ period * nalox_1k + pct_poverty + med_age + pct_unemp +
+        pct_uninsured + metro, data = model_data_no_covid)
+ 
+bind_rows(tidy(model_b) |> mutate(version = "After = 2019-2025"), tidy(model_b_no_covid) |> mutate(version = "After = 2023-2025")
+) |>
+  filter(term == "periodafter:nalox_1k") |>
+  select(version, estimate, std.error, p.value) |>
+  knitr::kable(caption = "Naloxone x period interaction, with and without COVID years")
+```
+
+
+```{r}
+#| label: tbl-underserved
+after_data <- model_data |>
+  filter(period == "after")
+ 
+after_data |>
+  filter(fatality_share > median(after_data$fatality_share),
+         nalox_per_100k < median(after_data$nalox_per_100k)) |>
+  select(county, fatality_share, nalox_per_100k, metro) |>
+  arrange(desc(fatality_share)) |>
+  knitr::kable(digits = 1,
+               
+               caption = "Counties with above-median fatality share but below-median naloxone")
 ```
 
 # Conclusion

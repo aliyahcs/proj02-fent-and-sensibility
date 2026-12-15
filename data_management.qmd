@@ -3,8 +3,8 @@ title: Data Management
 author: "Aliyah Cardenas & Gabriel Stomberg-Fannon"
 date: today
 format: pdf
-  echo: false
 execute:
+  echo: false
   warning: false
   message: false
 ---
@@ -171,4 +171,21 @@ summary(model_data)
 write_csv(model_data,          "data/model_data.csv")
 write_csv(model_data_nc, "data/model_data_no_covid.csv")
 write_csv(od_yearly,           "data/od_yearly.csv")
+```
+
+```{r}
+#fatality share for high vs low counties in report
+nalox_groups <- model_data |>
+  filter(period == "before") |>
+  select(county, nalox_per_100k) |>
+  mutate(nalox_group = if_else(nalox_per_100k > median(nalox_per_100k), "High naloxone", "Low naloxone"))
+
+nalox_yearly <- od_yearly |>
+  left_join(nalox_groups, join_by(county)) |>
+  filter(!is.na(nalox_group)) |>
+  group_by(year, nalox_group) |>
+  summarize(deaths = sum(death), total_od = sum(total_od)) |>
+  mutate(fatality_share = deaths / total_od * 100)
+
+write_csv(nalox_yearly, "data/nalox_yearly.csv")
 ```
