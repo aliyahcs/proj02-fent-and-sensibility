@@ -104,6 +104,7 @@ glimpse(naloxone)
 ```
 ```{r}
 #| eval: false
+#| label: LLM use in this code block attributed to Claude
 census_vars<-c(
   med_age = "DP05_0018",
   pct_poverty = "DP03_0128P",
