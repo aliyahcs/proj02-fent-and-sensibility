@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Aliyah Cardenas &amp; Gabriel Stomberg-Fannon">
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-17">
 
 <title>Fent and Sensibility</title>
 <style>
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -38,7 +73,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="report_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="report_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="report_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="report_files/libs/bootstrap/bootstrap-3a1d7d5cd1a2aff7c7ec6ae2d75eea12.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="report_files/libs/bootstrap/bootstrap-f159cf7589994fa5db2d2a51e9a592af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 </head>
@@ -69,7 +104,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -81,75 +116,1132 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>model_data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/model_data.csv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">factor</span>(period, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"before"</span>, <span class="st">"after"</span>)))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>model_data_no_covid <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/model_data_no_covid.csv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">factor</span>(period, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"before"</span>, <span class="st">"after"</span>)))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>nalox_yearly <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/nalox_yearly.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <section id="introduction" class="level1">
 <h1>Introduction</h1>
 <section id="fentanyl-related-overdoses-the-naloxone-distribution-project" class="level3">
 <h3 class="anchored" data-anchor-id="fentanyl-related-overdoses-the-naloxone-distribution-project">Fentanyl Related Overdoses &amp; The Naloxone Distribution Project</h3>
-<p>Opioid crisis. Naloxone helps most likely. Drug users are people too.</p>
+<p>Opioid overdose deaths in California have rose sharply over the last decade, mostly due to the massive influx of fentanyl. Naloxone (Narccan) is a medication that can reverse opioid overdoses, given that it’s administered in time. In October 2018, the California Department of Health Care SErvices (DHCS) began the Naloxone Distribution Project, which sends out free naloxone kits across counties and organizations like schools, clinics, law enforcement, and community groups. Every county got kits but some got far more per residents than others.</p>
+<p>DHCS and county health departments have to decide where these kits go. If naloxone is working at the county level, counties that got more of it should show a smaller share of overdoses ending in death compared to before the program. If there is no difference that tells decision makers that naloxone alone may not be enough, or its effect isnt actually showing up in the data that could track it.</p>
+<p>Or research question is:</p>
+<p><strong>Is the amount of naloxone a California county received (kits per 100,000 residents) associated with a change in the share of opioid overdoses that end fatal after the Naloxone Distribution Program started?</strong></p>
+<p>We also check whether demographics explain fatality share and whether naloxone adds anything beyond those. We hope this can help Californians understand the impact of the opioid crisis in greater detail and empathize more deeply with the victims of this epidemic, which are all of us.</p>
 </section>
 </section>
 <section id="data-sources" class="level1">
 <h1>Data Sources</h1>
-<section id="the-government-tm" class="level3">
-<h3 class="anchored" data-anchor-id="the-government-tm">The Government ^{TM}</h3>
-<p>Downloaded all of it. Citations.</p>
+<section id="the-government" class="level3">
+<h3 class="anchored" data-anchor-id="the-government">The Government</h3>
+<p>All of the data we gathered was downloaded from publicly available, government datasets.</p>
+<p>We downloaded csv files for emergency department visits and hospitalizations caused by non-fatal acute poisonings due to the effects of any opioid drugs from 2014-2025. We also downloaded csv files for deaths caused by any opioid overdose during the same time period. All of these data came from the CA Overdose Dashboard. These data were collected by the California Department of Public Health from several different government sources and consolidated into a single API, which we used to download raw csv files. Mortality files were provided by the CDPH Vital Records and Statistics Division. Emergency Department Visit &amp; Inpatient Discharge Data were provided by the California Department of Health Care Access and Information (HCAI), formerly Office of Statewide Health Planning and Development (OSHPD). Each row represents a California county’s overall rate of emergency department visits, hospitalizations, or overdose deaths due to any opioid respectively in that year. All of the data were collected with the intent of understanding and addressing the opioid epidemic in California.</p>
+<p>We downloaded the number of approved naloxone kits per 100,000 residents in each county, added up from 2018 to 2025, from the Department of Health Care Services (DHCS) Naloxone Distribution Project. Since October 2018, the program has given free kits to counties, schools, clinics, and community groups that apply. DHCS reports more than 9.7 million kits distributed and more than 489,000 overdoses reversed. It calculates kits per 100,000 using the Department of Finance’s county population estimates. One row is one county.</p>
+<p>We pulled median age, percent below poverty, unemployment rate, and percent uninsured from the U.S. Census Bureau’s American Community Survey (ACS) 5-year estimates using the tidycensus R package: 2014-2018 for the before period and 2020-2024 for the after period. The ACS surveys a sample of households and pools five years of responses so it can report estimates for small counties. Rural/urban status. We used the USDA’s 2023 Rural-Urban Continuum Codes to label each county as metro or nonmetro. No California county changed category since the 2013 codes, so we used the 2023 codes for both periods.</p>
+<p>These are all government sources, so we consider them reliable, but they have gaps. Approved kits are a proxy for kits actually used, and we only have one total for 2018 to 2025. The overdose data misses anyone revived with naloxone who never went to a hospital.</p>
+<p>Citations</p>
+<p>California Department of Public Health, Substance and Addiction Prevention Branch. California Overdose Surveillance Dashboard. https://skylab.cdph.ca.gov/ODdash/. Downloaded December 1, 2026.</p>
+<p>California Department of Health Care Services. Naloxone Distribution Project Data. https://californiaopioidresponse.org/outcomes/naloxone-distribution-project-data/. Accessed December 2026.</p>
+<p>State of California, Department of Finance. E-2. California County Population Estimates and Components of Change by Year, July 1, 2020-2025. December 2025. U.S. Census Bureau. American Community Survey 5-Year Estimates, 2014-2018 and 2020-2024. Accessed through tidycensus. USDA Economic Research Service. Rural-Urban Continuum Codes, 2023. https://www.ers.usda.gov/data-products/rural-urban-continuum-codes/.</p>
 </section>
 </section>
 <section id="data-preparation" class="level1">
 <h1>Data Preparation</h1>
-<section id="csvs" class="level3">
-<h3 class="anchored" data-anchor-id="csvs">50 CSVs</h3>
-<p>I think we probably joined a bunch of them</p>
-</section>
+<p>We had 36 csv files, one for each measure (deaths, ED visits, hospitalizations) and year (2014-2025) stored in different folders by measures and time periods (before, covid era, after). We used list.files() to get all of their paths easily then wrote our our function that reads and cleans a file at a time. Each file had two title lines at the top so we skipped those 2 in read_csv(). We used filter() to remove the notes and citation lines at the end (they had no value in the Stability col) and the two rows that weren’t actual counties (“California” &amp; “Unknown). Then we used mutate() to add the year, which was pulled with parse_number() from the file names we used. We pulled the measure from the folder names as well with str_extract(). We used map() and checked with count() that every county had 36 rows and every measure and year had 59 counties.</p>
+<p>To calculate fatality share, we used pivot_wider() so each county-year was one row with deaths, ED visits and hospitalizations as separate columns which gave us 696 rows (58 counties*12 yrs). Then we used mutate to create the response variable: fatality share = ((deaths)/deaths+ED+hosp) x 100</p>
+<p>We also created a period value with 2014-2018 as “before” (before the project began) and 2019-2025 as “after”, then made it a factor with “before” as the baseline so we could compare after to before.</p>
+<p>In counties with very few overdoses, one death changed the fatality share a lot, so we just removed the entire county if it with 50 or fewer overdoses in any period, leaving us with 50 counties.</p>
+<p>For Naloxone data, We used rename() to give the columns clearer names and mutate() to divide kits per 100,000 by 1,000 so the model coefficient isn’t a tiny decimal.</p>
+<p>For Census and rural/urban data we used get_acs() from tidycensus for 2014-2018 ACS and 2020-2024 ACS and labeled each with its period. We stacked them with bind_rows() and used str_remove() to make sure the county names were consistent across our data. For rural/urban status we used filter() to keep only California’s 2023 codes then mutate() with if_else() to label cosed 1-3 as metro and 4-9 as nonmetro.</p>
+<p>We used left_join to add everything to our overdose data. Naloxone and rural/urban status are one value per county so we joined them by county only, giving each county the same value on both rows. The Census data is different in each period so we joined it by county and period to match our time frames. There wasn’t a 5 year estimate for 2019-2025 so we used 2020-2024 and checked that no California county changed rural/urban since 2013 so the codes work for both periods.</p>
+<p>None of the overdose counts we kept were missing, and we checked with summary() after joining. The only problems were 2 counties that had 0 overdoses in some years but those were removed when we filtered small counties.</p>
+<p>For Figure 3 we split our 50 counties at the median naloxone value into “High naloxone” and “Low naloxone” groups and joined those groups to the yearly data and used group_by() and summarise() to calculate each groups fatality share for each year.</p>
 </section>
 <section id="analysis-method" class="level1">
 <h1>Analysis Method</h1>
-<section id="linear-regression" class="level3">
-<h3 class="anchored" data-anchor-id="linear-regression">Linear Regression</h3>
-<p>Two different models, one including demographics, one including demographics and naloxone distribution.</p>
+<section id="multiple-linear-regression" class="level3">
+<h3 class="anchored" data-anchor-id="multiple-linear-regression">Multiple Linear Regression</h3>
+<p>We used multiple linear regression with two models, then compared them.</p>
+<p>Model A (demographics only): fatality share predicted by period, median age, percent poverty, unemployment rate, percent uninsured, and metro status. Model B (demographics + naloxone): everything in Model A, plus naloxone and a naloxone × period interaction.</p>
+<p>We wanted to see if fatality share in each county was changed by the amount of naloxone they received after the distribution began. Model A acted as a sort of baseline prediction of fatalities, and also to see if there were any particular demographics that ended up predicting opioid overdose better than any others. We added in distributed naloxone as an interaction effect with time period in Model B. The naloxone × period interaction asks whether counties with more naloxone changed differently from those that received less during an overall increase in opioid fatalities. A negative interaction would mean counties with more naloxone saw a smaller rise (or a bigger drop) in fatality share. We also decided to drop the 8 smallest counties from our data because keeping them was causing too many abnormalities to present in our findings.</p>
 </section>
 </section>
 <section id="results" class="level1">
 <h1>Results</h1>
-<section id="does-free-naloxone-prevent-overdose-deaths" class="level3">
-<h3 class="anchored" data-anchor-id="does-free-naloxone-prevent-overdose-deaths">Does Free Naloxone Prevent Overdose Deaths?</h3>
-<p>Prolly. (graphs n’ such)</p>
+<section id="univariate-summaries" class="level3">
+<h3 class="anchored" data-anchor-id="univariate-summaries">Univariate Summaries</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>model_data <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(period, fatality_share, nalox_per_100k, med_age, pct_poverty, pct_unemp, pct_uninsured, metro)<span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_summary</span>(<span class="at">by =</span> period, <span class="at">label =</span> <span class="fu">list</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    fatality_share <span class="sc">~</span> <span class="st">"Fatality share (%)"</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    nalox_per_100k <span class="sc">~</span> <span class="st">"Naloxone kits per 100k (2018-2025)"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    med_age        <span class="sc">~</span> <span class="st">"Median age"</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    pct_poverty    <span class="sc">~</span> <span class="st">"% below poverty"</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    pct_unemp      <span class="sc">~</span> <span class="st">"Unemployment rate (%)"</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    pct_uninsured  <span class="sc">~</span> <span class="st">"% uninsured"</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    metro          <span class="sc">~</span> <span class="st">"Metro status"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl quarto-uncaptioned" id="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1
+</figcaption>
+<div aria-describedby="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="hjclpmhtvb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#hjclpmhtvb table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#hjclpmhtvb thead, #hjclpmhtvb tbody, #hjclpmhtvb tfoot, #hjclpmhtvb tr, #hjclpmhtvb td, #hjclpmhtvb th {
+  border-style: none;
+}
+
+#hjclpmhtvb p {
+  margin: 0;
+  padding: 0;
+}
+
+#hjclpmhtvb .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#hjclpmhtvb .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#hjclpmhtvb .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#hjclpmhtvb .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#hjclpmhtvb .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#hjclpmhtvb .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#hjclpmhtvb .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#hjclpmhtvb .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#hjclpmhtvb .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#hjclpmhtvb .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#hjclpmhtvb .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#hjclpmhtvb .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#hjclpmhtvb .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#hjclpmhtvb .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#hjclpmhtvb .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hjclpmhtvb .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#hjclpmhtvb .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#hjclpmhtvb .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#hjclpmhtvb .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hjclpmhtvb .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#hjclpmhtvb .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hjclpmhtvb .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#hjclpmhtvb .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hjclpmhtvb .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hjclpmhtvb .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hjclpmhtvb .gt_left {
+  text-align: left;
+}
+
+#hjclpmhtvb .gt_center {
+  text-align: center;
+}
+
+#hjclpmhtvb .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#hjclpmhtvb .gt_font_normal {
+  font-weight: normal;
+}
+
+#hjclpmhtvb .gt_font_bold {
+  font-weight: bold;
+}
+
+#hjclpmhtvb .gt_font_italic {
+  font-style: italic;
+}
+
+#hjclpmhtvb .gt_super {
+  font-size: 65%;
+}
+
+#hjclpmhtvb .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#hjclpmhtvb .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#hjclpmhtvb .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#hjclpmhtvb .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#hjclpmhtvb .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#hjclpmhtvb .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#hjclpmhtvb .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#hjclpmhtvb .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#hjclpmhtvb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_1" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>before</strong><br>
+N = 50<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="stat_2" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>after</strong><br>
+N = 50<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Fatality share (%)</td>
+<td class="gt_row gt_center" headers="stat_1">14 (10, 17)</td>
+<td class="gt_row gt_center" headers="stat_2">23 (19, 27)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Naloxone kits per 100k (2018-2025)</td>
+<td class="gt_row gt_center" headers="stat_1">24,943 (17,642, 44,711)</td>
+<td class="gt_row gt_center" headers="stat_2">24,943 (17,642, 44,711)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Median age</td>
+<td class="gt_row gt_center" headers="stat_1">37.4 (34.1, 41.7)</td>
+<td class="gt_row gt_center" headers="stat_2">39.1 (35.4, 42.5)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">% below poverty</td>
+<td class="gt_row gt_center" headers="stat_1">15.3 (10.6, 19.7)</td>
+<td class="gt_row gt_center" headers="stat_2">13.0 (9.5, 16.0)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Unemployment rate (%)</td>
+<td class="gt_row gt_center" headers="stat_1">6.90 (6.10, 8.70)</td>
+<td class="gt_row gt_center" headers="stat_2">6.50 (5.50, 8.20)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">% uninsured</td>
+<td class="gt_row gt_center" headers="stat_1">7.50 (5.70, 9.40)</td>
+<td class="gt_row gt_center" headers="stat_2">6.15 (4.90, 7.30)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Metro status</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;metro</td>
+<td class="gt_row gt_center" headers="stat_1">37 (74%)</td>
+<td class="gt_row gt_center" headers="stat_2">37 (74%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;nonmetro</td>
+<td class="gt_row gt_center" headers="stat_1">13 (26%)</td>
+<td class="gt_row gt_center" headers="stat_2">13 (26%)</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_footnotes odd">
+<td colspan="3" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> Median (Q1, Q3); n (%)</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Table 1 summarizes our 50 counties in each period. The median fatality share jumped from 14% before the program to 23% after. Naloxone is the same in both columns because its one total per county. The median county got ~24,900 kits per 100k residents. The range was massive, where the top quarter got over 44,700. The demographics barely moved between periods. Poverty and uninsured rate went down a little (-2.3 and -1.45, respectively), median age went up ~2 years, and 37 out of 50 counties are metro.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> fatality_share)) <span class="sc">+</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> period) <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Fatality share (%)"</span>, <span class="at">y =</span> <span class="st">"Number of counties"</span>, <span class="at">title =</span> <span class="st">"Distribution of county fatality share, before vs. after"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-hist" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-hist-1.png" id="fig-hist" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The whole distribution shifted up after 2018. Before the program, most counties were between about 7% and 21%. After, most were between about 17% and 30%, so almost every county got worse.</p>
+</section>
+<section id="bivariate-comparisons" class="level2">
+<h2 class="anchored" data-anchor-id="bivariate-comparisons">Bivariate Comparisons</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>p_pov <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_poverty, <span class="at">y =</span> fatality_share, <span class="at">color =</span> period)) <span class="sc">+</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"% below poverty"</span>, <span class="at">y =</span> <span class="st">"Fatality share (%)"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>p_age <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> med_age, <span class="at">y =</span> fatality_share, <span class="at">color =</span> period)) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Median age"</span>, <span class="at">y =</span> <span class="st">"Fatality share (%)"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>p_unemp <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_unemp, <span class="at">y =</span> fatality_share, <span class="at">color =</span> period)) <span class="sc">+</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"% unemployed"</span>, <span class="at">y =</span> <span class="st">"Fatality share (%)"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>p_unins <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_uninsured, <span class="at">y =</span> fatality_share, <span class="at">color =</span> period)) <span class="sc">+</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"% uninsured"</span>, <span class="at">y =</span> <span class="st">"Fatality share (%)"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>p_metro <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> metro, <span class="at">y =</span> fatality_share, <span class="at">color =</span> period)) <span class="sc">+</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Fatality share (%)"</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>(p_pov <span class="sc">+</span> p_age <span class="sc">+</span> p_unemp) <span class="sc">/</span> (p_unins <span class="sc">+</span> p_metro) <span class="sc">+</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">guides =</span> <span class="st">"collect"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-demographics" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-demographics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-demographics-1.png" id="fig-demographics" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-demographics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Figure 2 plots fatality share against each demographic, and each point is one county in one period so every county appears twice. In every panel, the after points sit well above the before points, so the increase happened in many different counties. After 2018 the lines tilt slightly, but they only move ~4 points across each variables whole range while counties are spread out by ~15 points or more, which is why none were significant in Model A. Nonmetro counties had a higher fatality share in both periods.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nalox_yearly, <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> fatality_share, <span class="at">color =</span> nalox_group)) <span class="sc">+</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">2018</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>) <span class="sc">+</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Fatality share (%)"</span>, <span class="at">color =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Fatality share by how much naloxone counties later received"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-trends" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-trends-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-trends-1.png" id="fig-trends" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-trends-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Figure 3 splits counties at the median naloxone amount (24,943 kits per 100k) into high naloxone (above the median) and low naloxone (below) groups, with a dashed line marking when the program started. The lines before 2018 show these same counties before any kits were distributed which lets us check whether the two groups were already on similar paths. Before 2018, the low naloxone counties had a higher fatality share (and was rising a little faster) at about 14 to 17% compared to about 12 to 13% in the high counties. After 2018 and by 2022 both groups jumped to about 25% and stayed close together up to 2025. The high naloxone counties rose more and caught up to the low naloxone counties.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> nalox_1k, <span class="at">y =</span> fatality_share, <span class="at">color =</span> period)) <span class="sc">+</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Naloxone (1000s of kits per 100k)"</span>, <span class="at">y =</span> <span class="st">"Fatality share (%)"</span>, <span class="at">color =</span> <span class="st">"Period"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>fig4_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(fatality_share <span class="sc">~</span> nalox_1k <span class="sc">*</span> period, <span class="at">data =</span> model_data)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(fig4_fit) <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Naloxone * period interaction"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-interaction-1" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-interaction-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">11.6836788</td>
+<td style="text-align: right;">1.1119325</td>
+<td style="text-align: right;">10.5075430</td>
+<td style="text-align: right;">0.0000000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">nalox_1k</td>
+<td style="text-align: right;">0.0595119</td>
+<td style="text-align: right;">0.0243933</td>
+<td style="text-align: right;">2.4396846</td>
+<td style="text-align: right;">0.0165358</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">periodafter</td>
+<td style="text-align: right;">9.9083048</td>
+<td style="text-align: right;">1.5725101</td>
+<td style="text-align: right;">6.3009484</td>
+<td style="text-align: right;">0.0000000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">nalox_1k:periodafter</td>
+<td style="text-align: right;">-0.0272661</td>
+<td style="text-align: right;">0.0344973</td>
+<td style="text-align: right;">-0.7903828</td>
+<td style="text-align: right;">0.4312524</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-interaction-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Naloxone * period interaction
+</figcaption>
+</figure>
+</div>
+<div class="cell-output-display">
+<div id="fig-interaction-2" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-interaction-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-interaction-1.png" id="fig-interaction-2" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-interaction-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Figure 5 shows each county twice (once per period) with naloxone on the x-axis. The after line sits about 9 points higher than the before which is where the jump happened. Fitting these lines (fatality share ~ naloxone×period (no demographics)), the before slope is 0.060 points per 1000 kits. So before the program existed counties that later got more naloxone already had a higher fatality share, which suggests that counties where overdoses were already deadlier was where kits went to. After 2018, the slope is 0.027 points flatter, so counties with more naloxone rose a smidge less.</p>
+</section>
+<section id="models" class="level2">
+<h2 class="anchored" data-anchor-id="models">Models</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>model_a <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(fatality_share <span class="sc">~</span> period <span class="sc">+</span> pct_poverty <span class="sc">+</span> med_age <span class="sc">+</span> pct_unemp <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        pct_uninsured <span class="sc">+</span> metro,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> model_data)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>model_b <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(fatality_share <span class="sc">~</span> period <span class="sc">*</span> nalox_1k <span class="sc">+</span> pct_poverty <span class="sc">+</span> med_age <span class="sc">+</span> pct_unemp <span class="sc">+</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        pct_uninsured <span class="sc">+</span> metro,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> model_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(model_a) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"A"</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(model_b) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"B"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(term, model, estimate, p.value) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> model, <span class="at">values_from =</span> <span class="fu">c</span>(estimate, p.value)) <span class="sc">|&gt;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>, <span class="at">caption =</span> <span class="st">"Model A (demographics) vs. Model B (demographics + naloxone)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-models" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Model A (demographics) vs.&nbsp;Model B (demographics + naloxone)
+</figcaption>
+<div aria-describedby="tbl-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">estimate_A</th>
+<th style="text-align: right;">estimate_B</th>
+<th style="text-align: right;">p.value_A</th>
+<th style="text-align: right;">p.value_B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">25.957</td>
+<td style="text-align: right;">23.108</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">periodafter</td>
+<td style="text-align: right;">8.390</td>
+<td style="text-align: right;">9.575</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">pct_poverty</td>
+<td style="text-align: right;">-0.242</td>
+<td style="text-align: right;">-0.271</td>
+<td style="text-align: right;">0.203</td>
+<td style="text-align: right;">0.153</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">med_age</td>
+<td style="text-align: right;">-0.220</td>
+<td style="text-align: right;">-0.202</td>
+<td style="text-align: right;">0.104</td>
+<td style="text-align: right;">0.133</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">pct_unemp</td>
+<td style="text-align: right;">-0.017</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pct_uninsured</td>
+<td style="text-align: right;">-0.117</td>
+<td style="text-align: right;">-0.001</td>
+<td style="text-align: right;">0.720</td>
+<td style="text-align: right;">0.999</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">metrononmetro</td>
+<td style="text-align: right;">4.302</td>
+<td style="text-align: right;">2.860</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.117</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">nalox_1k</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.053</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.058</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">periodafter:nalox_1k</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">-0.030</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.401</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Table 2 compares our 2 models: Model A uses only demographics and the time period. Even with demographics held constant fatality share was ~8.4 points higher after 2018. Changes in county demographics dont explain that jump. Of the demographics only nonmetro status made a clear difference. Nonmetro counties had a fatality share ~4.3 points higher than metro counties. Others like poverty, median age, unemployment, and uninsured rate weren’t clearly diff from zero.</p>
+<p>Model B actually answers our question by adding naloxone and its interaction with the time period. The interaction is −0.030 which means that for every extra 1000 kits per 100k residents, a county’s fatality share is expected to fall 0.03 points on average. That number is quite small and its 95% confidence interval (−0.099 to 0.040) includes 0, so we don’t have enough evidence to establish a linear relationship. Adding naloxone also weakened the nonmetro effect which is probably because rural counties typically got more kits per person.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>( <span class="fu">glance</span>(model_a) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"A: demographics only"</span>),</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(model_b) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"B: demographics + naloxone"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(model, r.squared, adj.r.squared) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>, <span class="at">caption =</span> <span class="st">"Model comparison"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-compare" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Model comparison
+</figcaption>
+<div aria-describedby="tbl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">model</th>
+<th style="text-align: right;">r.squared</th>
+<th style="text-align: right;">adj.r.squared</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A: demographics only</td>
+<td style="text-align: right;">0.518</td>
+<td style="text-align: right;">0.487</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B: demographics + naloxone</td>
+<td style="text-align: right;">0.538</td>
+<td style="text-align: right;">0.498</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The table shows adjusted R^2 only went from 0.487 to 0.498 when we added naloxone. Naloxone explains ~1% more of the variation in fatality share than demographics alone. Overall most of what both models explain comes from the before/after jump.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>model_a_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(model_a<span class="sc">$</span>fit) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Model A"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>model_b_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(model_b<span class="sc">$</span>fit) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Model B"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>both_aug <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(model_a_aug, model_b_aug)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>p_resid <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(both_aug, <span class="fu">aes</span>(<span class="at">x =</span> .fitted, <span class="at">y =</span> .resid)) <span class="sc">+</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">color =</span> <span class="st">"blue"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)<span class="sc">+</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> model) <span class="sc">+</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Predicted fatality share (%)"</span>, <span class="at">y =</span> <span class="st">"Residual"</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>p_density <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(both_aug, <span class="fu">aes</span>(<span class="at">x =</span> .std.resid, <span class="at">color =</span> model) ) <span class="sc">+</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm, <span class="at">color =</span> <span class="st">"blue"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"purple"</span>, <span class="st">"darkgreen"</span>)) <span class="sc">+</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Standardized residuals"</span>, <span class="at">y =</span> <span class="st">"Density"</span>,<span class="at">color =</span> <span class="cn">NULL</span>)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>p_resid <span class="sc">/</span> p_density</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-resid" class="quarto-float quarto-figure quarto-figure-center anchored" width="672">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-resid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-resid-1.png" id="fig-resid" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-resid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>This checks how well our models fits by comparing distribution of their residuals to a normal curve (shown as the dashed line). Both models follow the curve pretty closely but it’s not perfect. The peak sits a little to the right of 0 and theres a bump on the left from a few counties our models overpredicted. The two models residuals almost completely overlap which aligns with the numbers in table 3. Adding naloxone barely changed how well the model fits</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>model_b_no_covid <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(fatality_share <span class="sc">~</span> period <span class="sc">*</span> nalox_1k <span class="sc">+</span> pct_poverty <span class="sc">+</span> med_age <span class="sc">+</span> pct_unemp <span class="sc">+</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        pct_uninsured <span class="sc">+</span> metro, <span class="at">data =</span> model_data_no_covid)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(<span class="fu">tidy</span>(model_b) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">version =</span> <span class="st">"After = 2019-2025"</span>), <span class="fu">tidy</span>(model_b_no_covid) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">version =</span> <span class="st">"After = 2023-2025"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"periodafter:nalox_1k"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(version, estimate, std.error, p.value) <span class="sc">|&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Naloxone x period interaction, with and without COVID years"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-covid" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-covid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Naloxone x period interaction, with and without COVID years
+</figcaption>
+<div aria-describedby="tbl-covid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">version</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">After = 2019-2025</td>
+<td style="text-align: right;">-0.0295865</td>
+<td style="text-align: right;">0.0350873</td>
+<td style="text-align: right;">0.4013133</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">After = 2023-2025</td>
+<td style="text-align: right;">-0.0325685</td>
+<td style="text-align: right;">0.0379595</td>
+<td style="text-align: right;">0.3931584</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Between 2020 and 2022, hospitals were overwhelmed and harder to get into and many people avoided them due to fear of catching covid. We wanted to see if this time period was the cause of an overinflation of opioid overdoses in the data that would potentially throw our interpretations off, so we refit Model B using only 2023 to 2025 as the after period. The naloxone interaction barely changed, from −0.030 to −0.033, so the covid years aren’t the cause for our results.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>after_data <span class="ot">&lt;-</span> model_data <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(period <span class="sc">==</span> <span class="st">"after"</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>after_data <span class="sc">|&gt;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(fatality_share <span class="sc">&gt;</span> <span class="fu">median</span>(after_data<span class="sc">$</span>fatality_share),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>         nalox_per_100k <span class="sc">&lt;</span> <span class="fu">median</span>(after_data<span class="sc">$</span>nalox_per_100k)) <span class="sc">|&gt;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(county, fatality_share, nalox_per_100k, metro) <span class="sc">|&gt;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(fatality_share)) <span class="sc">|&gt;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>               </span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>               <span class="at">caption =</span> <span class="st">"Counties with above-median fatality share but below-median naloxone"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-underserved" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-underserved-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Counties with above-median fatality share but below-median naloxone
+</figcaption>
+<div aria-describedby="tbl-underserved-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">county</th>
+<th style="text-align: right;">fatality_share</th>
+<th style="text-align: right;">nalox_per_100k</th>
+<th style="text-align: left;">metro</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Glenn</td>
+<td style="text-align: right;">32.1</td>
+<td style="text-align: right;">17849.0</td>
+<td style="text-align: left;">nonmetro</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">San Mateo</td>
+<td style="text-align: right;">29.5</td>
+<td style="text-align: right;">8203.4</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">San Benito</td>
+<td style="text-align: right;">28.0</td>
+<td style="text-align: right;">20948.7</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Santa Clara</td>
+<td style="text-align: right;">27.3</td>
+<td style="text-align: right;">13121.8</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Los Angeles</td>
+<td style="text-align: right;">26.7</td>
+<td style="text-align: right;">24575.0</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">El Dorado</td>
+<td style="text-align: right;">26.6</td>
+<td style="text-align: right;">17641.5</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Contra Costa</td>
+<td style="text-align: right;">26.3</td>
+<td style="text-align: right;">12561.2</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Orange</td>
+<td style="text-align: right;">25.0</td>
+<td style="text-align: right;">19107.6</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">San Diego</td>
+<td style="text-align: right;">24.6</td>
+<td style="text-align: right;">20407.3</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Riverside</td>
+<td style="text-align: right;">24.5</td>
+<td style="text-align: right;">16971.4</td>
+<td style="text-align: left;">metro</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ventura</td>
+<td style="text-align: right;">23.7</td>
+<td style="text-align: right;">17468.5</td>
+<td style="text-align: left;">metro</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>This table lists 11 counties that have a fatality share above the median after 2018, but below median naloxone per person. Ten of the 11 are metro counties, including Los Angelos, Orange, San Diego, and several Bay counties. They likely get a large number of kits overall, but when that’s spread across millions of residents it works out to just few per person. Glenn is the only rural county on the list and also has the highest fatality share of them all.</p>
 </section>
 </section>
 <section id="conclusion" class="level1">
 <h1>Conclusion</h1>
-<section id="free-naloxone-saves-lives" class="level3">
-<h3 class="anchored" data-anchor-id="free-naloxone-saves-lives">Free Naloxone Saves Lives</h3>
-<p>Naloxone helps prevent unnecessary death.</p>
-</section>
+<p>Based on this report, the answer to our research question is: The amount of naloxone distributed to each California county via the Naloxone Distribution Project does not have an association with a drop in the shares of opioid overdose deaths.</p>
+<p>This does not necessarily mean we believe that is truly the case, but we did not find an association in these data using our analysis methods. We found that each county felt an increase in opioid overdose deaths by almost 10% during the 11 year period we analyzed. We found that median age and metropolitan status contributed most significantly to the amounts of overdose deaths that each county experienced, and that adding in distributed naloxone as a predictor did not improve the accuracy of Model B enough to justify using it over Model A.</p>
 </section>
 <section id="recommendations" class="level1">
 <h1>Recommendations</h1>
-<section id="more-free-naloxone" class="level3">
-<h3 class="anchored" data-anchor-id="more-free-naloxone">More Free Naloxone</h3>
-<p>More Naloxone = more alive people. Don’t be a victim to stigma.</p>
-</section>
+<p>Our recommendation is to keep distributing naloxone. We didn’t end up finding any relationship between naloxone and a reduction of opioid overdose deaths, but that doesn’t mean there isn’t one. It’s an incredibly complicated situation and there’s a zillion factors that we couldn’t account for. Fatality share went up about 9 points everywhere in the period after the naloxone distribution project was started, so obviously one program is not enough to combat the entire opioid epidemic by itself. The 11 counties listed in Table 5 have an above-median fatality share after 2018 but below-median naloxone per resident: They are all metropolitan areas (except Glenn), so they may get a lot of kits in total, but not many per resident. Some or all of these counties may benefit from an increased supply of naloxone.</p>
 </section>
 <section id="limitations" class="level1">
 <h1>Limitations</h1>
-<section id="covid" class="level3">
-<h3 class="anchored" data-anchor-id="covid">Covid</h3>
-<p>Not a lot of data. Before and after predictions may be highly tainted by other factors not accounted for.</p>
-</section>
+<p>There are many factors our data does not account for - we only use 5 demographic variables (poverty, insurance, age, rural/urban, unemployment) in our models to account for amount of overdose deaths at a county level. To say this is oversimplifying a complicated issue would be an understatement. We also saw a large increase in opioid overdoses during COVID-19, which further complicates any interpretations of our findings. The subject of opioid overdoses are also chronically underreported due to a variety of factors including social stigma and fear of legal consequences. These limitations should be heavily considered before appraising any conclusions in this report. Another limitation is that our Naloxone variable is a rough measure. It is one cumulative total for 2018 to 2025, so we cannot tell when each county got its kits. “Approved” kits are also not the same as kits used.</p>
 </section>
 <section id="ethics-privacy" class="level1">
 <h1>Ethics &amp; Privacy</h1>
-<section id="a-lot-of-hospital-data" class="level3">
-<h3 class="anchored" data-anchor-id="a-lot-of-hospital-data">A lot of Hospital Data</h3>
-<p>With all healthcare data, privacy is a major concern. We are dealing with very sensitive data (overdose deaths).</p>
-</section>
+<p>With all healthcare data, privacy is a major concern. We are dealing with very sensitive data (overdose deaths). Thankfully, all the data we used was provided by government data sets that are heavily cleaned of sensitive data before being published for public use. Another ethical consideration is that the data we are working with is almost certainly not fully accurate due to the stigmatized nature of reporting opioid overdose deaths. We are fully aware that there is a gap in these data and that any conclusions we make should be acknowledged as incomplete - at the bare minimum, requiring more evidence and study.</p>
 </section>
 <section id="ai-disclosure" class="level1">
 <h1>AI Disclosure</h1>
-<section id="nah" class="level3">
-<h3 class="anchored" data-anchor-id="nah">Nah</h3>
-<p>We didn’t (swear).</p>
-</section>
+<p>After our proposal we decided that we wanted to add a lot more demographic variables than just poverty and rural/urban that we felt might play a role in the increase. We didn’t want to download dozens of datasets (or more depending on how the data is broken up) for each of our new demographic variables from 2014-2025. We asked Claude for a more practical and cleaner option, which ended up being the ACS 5-year estimates. That covered all of our variables in one place and it helped us with how to use it (applying for API and getting it into RStudio). It also helped us find the variable codes for median age, poverty, unemployment, and uninsured rate and then checked each code vs the census’s own labels before we used it. We also asked Claude for help because we kept encountering weird formatting and margin errors when rendering our pdf. Claude gave us a YAML header that ended up fixing it.</p>
 </section>
 
 </main>
